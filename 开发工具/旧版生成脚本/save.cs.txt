@@ -1,0 +1,54 @@
+ // Files go through a user-selected path. The renderer never supplies a directory.
+ MemoryStream exportBuffer;
+ string extension, exportName;
+ int exportLength;
+ bool saving;
+ void ExportMessage(Msg m){
+  if(saving)return;
+  try{
+   if(m.kind=="fileStart"){
+    if(exportBuffer!=null)exportBuffer.Dispose();
+    if(m.ext!="html"&&m.ext!="stl"&&m.ext!="png")throw new InvalidDataException();
+    if(m.size<1||m.size>192*1024*1024)throw new InvalidDataException("导出文件超过大小限制。");
+    extension=m.ext;exportLength=m.size;
+    exportName=Path.GetFileName(m.msg);
+    if(String.IsNullOrWhiteSpace(exportName)||exportName.Length>100||Path.GetExtension(exportName)!="."+extension||exportName.IndexOfAny(Path.GetInvalidFileNameChars())>=0)exportName="构形_模型."+extension;
+    exportBuffer=new MemoryStream(exportLength);
+   }else if(exportBuffer!=null&&m.kind=="fileData"){
+    var chunk=Convert.FromBase64String(m.msg);
+    if(chunk.Length>512*1024||exportBuffer.Length+chunk.Length>exportLength)throw new InvalidDataException();
+    exportBuffer.Write(chunk,0,chunk.Length);
+   }else if(exportBuffer!=null&&m.kind=="fileSave"){
+    if(exportBuffer.Length!=exportLength)throw new InvalidDataException("接收的文件不完整。");
+    saving=true;BeginInvoke((Action)SaveExport);
+   }
+  }catch(Exception ex){ExportDone(false,"导出未完成。"+ex.Message);}
+ }
+ void ExportDone(bool success,string info){
+  if(exportBuffer!=null)exportBuffer.Dispose();
+  exportBuffer=null;saving=false;
+  Send(new{kind="fileResult",ok=success,text=info,ext=extension});
+ }
+ void SaveExport(){
+  try{
+   string dest;
+   if(testing)dest=Path.Combine(data,Guid.NewGuid().ToString("N")+"."+extension);
+   else using(var save=new SaveFileDialog()){
+    save.FileName=exportName;save.Title="导出模型";save.DefaultExt=extension;
+    save.Filter=extension.ToUpperInvariant()+" 文件|*."+extension;save.RestoreDirectory=true;
+    if(save.ShowDialog(this)!=DialogResult.OK){ExportDone(false,"已取消导出");return;}
+    if(!String.Equals(Path.GetExtension(save.FileName),"."+extension,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("请保留文件扩展名 ."+extension);
+    dest=save.FileName;
+   }
+   using(var file=new FileStream(dest,FileMode.Create,FileAccess.Write)){exportBuffer.WriteTo(file);}
+   if(testing){
+    var bytes=File.ReadAllBytes(dest);
+    if(bytes.Length!=exportLength||bytes.Length<100||
+       (extension=="html"&&!Encoding.UTF8.GetString(bytes).Contains("liteView("))||
+       (extension=="stl"&&84L+50L*BitConverter.ToUInt32(bytes,80)!=bytes.Length)||
+       (extension=="png"&&(bytes[0]!=137||bytes[1]!=80||bytes[2]!=78||bytes[3]!=71)))throw new InvalidDataException("Export failed "+extension);
+    Trace("Export "+extension+" "+bytes.Length);
+   }
+   ExportDone(true,"已保存 "+Path.GetFileName(dest));
+  }catch(Exception ex){ExportDone(false,"保存未完成。"+ex.Message);}
+ }

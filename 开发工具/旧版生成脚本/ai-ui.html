@@ -1,0 +1,10 @@
+<dialog id="aiDesk"><div class="dialogTitle spread"><h2>本地 AI 辅助</h2><button id="aiClose" class="square" aria-label="关闭"><i data-i="x"></i></button></div>
+<div class="dialogBody">
+<div class="spread"><b>Qwen3-VL 4B</b><small>Ollama · 本机</small></div>
+<div id="aiState" role="status">正在检查模型</div>
+<div class="flex" id="aiTools"><button id="aiSetup" class="primary">部署本地模型</button><button id="aiCheck" class="outlined">重新检测</button><button id="aiWeb" class="ghost">Ollama 官网</button></div>
+<p id="aiHint">首次部署需要联网下载 Ollama 和约 3.3 GB 的模型。安装完成后，识图请求只发往本机。未部署时仍可使用几何重建。</p>
+<label class="flex" style="margin-top:16px"><input id="aiAuto" type="checkbox" checked>检测到断线或特征不足时自动复核</label>
+<div id="aiAnswer" hidden></div>
+<div class="flex" style="justify-content:flex-end;margin-top:18px"><button class="outlined" id="aiEdit">识别与校正</button><button class="primary" id="aiAnalyze">复核当前图纸</button></div>
+</div></dialog>

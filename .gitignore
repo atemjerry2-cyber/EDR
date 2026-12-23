@@ -1,0 +1,33 @@
+# ===== 构建产物 =====
+构形桌面版/源码/bin/
+构形桌面版/源码/obj/
+构形桌面版/源码/verify-*/
+构形桌面版/源码/GouxingSetup.exe
+构形桌面版/源码/verification.txt
+*.pdb
+
+# ===== 运行期数据与缓存 =====
+构形桌面版/免安装版/GouxingData/
+构形桌面版/**/GouxingData/
+开发工具/cache/
+开发工具/ball.png
+
+# ===== 发布打包目录（资产通过 GitHub Release 分发，不入库） =====
+/release/
+
+# ===== 压缩包（通过 Release 发布，不入库） =====
+构形_桌面版_Windows_x64.zip
+
+# ===== 内部开发记录与代理上下文（不随公开发布） =====
+项目记录/
+AGENTS.md
+
+# ===== 系统与编辑器 =====
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.log
+.vs/
+.vscode/
+.idea/

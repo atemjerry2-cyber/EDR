@@ -1,0 +1,10 @@
+const fs=require('fs'),dir=__dirname+'/'
+let app=fs.readFileSync(dir+'App.cs','utf8')
+app=app.replace(' public class Msg {public string kind;public bool enabled;public string[] photos;public string evidence;public int ticket;public string msg;}',' public class Msg {public string kind{get;set;}public bool enabled{get;set;}public string[] photos{get;set;}public string evidence{get;set;}public int ticket{get;set;}public string msg{get;set;}}')
+app=app.replace(' async Task Start(){',' void Trace(string message){if(testing)File.AppendAllText(report+".log",DateTime.Now.ToString("T")+" "+message+Environment.NewLine);}\n async Task Start(){\n  Trace("Starting");')
+.replace('await web.EnsureCoreWebView2Async(env);','Trace("Environment ready");await web.EnsureCoreWebView2Async(env);Trace("WebView ready");')
+.replace('v.WebMessageReceived+=Receive;', 'v.WebMessageReceived+=Receive;\n   if(testing){v.NavigationCompleted+=(s,e)=>Trace("Navigation "+e.IsSuccess+" "+e.WebErrorStatus);v.ProcessFailed+=(s,e)=>Trace(e.ProcessFailedKind.ToString());}')
+.replace('   v.NavigateToString(html);','   Trace("Navigate "+html.Length);v.NavigateToString(html);')
+.replace('if(e.Source!="about:blank")return;', 'Trace("message "+e.Source.Substring(0,Math.Min(e.Source.Length,44)));if(e.Source!="about:blank")return;')
+.replace('File.WriteAllText(report,m.msg);Close();','Trace(m.msg);File.WriteAllText(report,m.msg);BeginInvoke((Action)Close);')
+fs.writeFileSync(dir+'App.cs',app)

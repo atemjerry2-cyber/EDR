@@ -1,0 +1,10 @@
+const aiUI=local('ai-ui.html'),script=local('ai.js')
+edit('<div class="local"><i data-i="shield"></i>本机处理</div>','<button id="aiOpen" class="outlined" hidden>本地 AI<span id="aiDot"></span></button>')
+edit('</style></head>',local('ai.css')+'\n</style></head>')
+edit("<script>'use strict';",aiUI+"\n<script>'use strict';")
+edit('init();\n</script>',script+'\ninit();initAssistant();\n</script>')
+edit(' slotsUI();recalc();if(message)say(message,3900)',' slotsUI();recalc();if(message)say(message,3900);considerAssistant()')
+edit('function recalc(reset=true){','function recalc(reset=true){\n if(typeof clearReview==="function")clearReview();')
+edit("on('clear',()=>{job++;","on('clear',()=>{clearReview();job++;")
+
+edit(" a.href=URL.createObjectURL(blob);"," if(assistant){nativeDownload(blob,ext,a.download);return}\n a.href=URL.createObjectURL(blob);")

@@ -1,0 +1,28 @@
+# 自动识别文本文件
+* text=auto
+
+# Windows 脚本与 C# 源码使用 CRLF
+*.ps1   text eol=crlf
+*.cs    text eol=crlf
+*.cmd   text eol=crlf
+*.txt   text eol=crlf
+
+# 前端文件
+*.html  text eol=lf
+*.js    text eol=lf
+*.cjs   text eol=lf
+*.css   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+
+# 二进制文件，不做换行转换
+*.exe   binary
+*.dll   binary
+*.ico   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.zip   binary
+*.stl   binary
