@@ -64,7 +64,12 @@ Get-Help .\install.ps1 -Detailed
 
 # 示例：安装但不创建桌面快捷方式、安装后不启动
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoDesktopShortcut -NoLaunch
+
+# 网络访问 GitHub 不稳定时，可显式指定本地代理
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Proxy http://127.0.0.1:7890
 ```
+
+脚本默认安装到当前用户目录，无需管理员权限；如下载受阻，也可从 [Releases 页面](https://github.com/atemjerry2-cyber/EDR/releases/tag/v1.0.0)手动下载 zip 与安装器，再用 `-PackagePath`、`-SetupPath` 离线安装。卸载可运行 `install.ps1 -Uninstall`，或使用“设置 → 应用 → 已安装的应用”。
 
 | 参数 | 说明 |
 | --- | --- |

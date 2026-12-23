@@ -57,12 +57,23 @@ param(
     [string]$SetupPath = '',
 
     # 无法获得校验值时仍继续安装（不推荐）。
-    [switch]$SkipHashCheck
+    [switch]$SkipHashCheck,
+
+    # 下载使用的 HTTP 代理，例如 http://127.0.0.1:7890；默认读取 HTTPS_PROXY/HTTP_PROXY。
+    [string]$Proxy = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference    = 'SilentlyContinue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+
+# 显式代理：参数优先，其次环境变量；都没有时由 PowerShell 使用系统代理。
+if (-not $Proxy) {
+    if ($env:HTTPS_PROXY) { $Proxy = $env:HTTPS_PROXY }
+    elseif ($env:HTTP_PROXY) { $Proxy = $env:HTTP_PROXY }
+}
+$script:WebCommon = @{ UseBasicParsing = $true; TimeoutSec = 600 }
+if ($Proxy) { $script:WebCommon['Proxy'] = $Proxy }
 
 # ===== 常量 =====
 $script:Repo        = 'atemjerry2-cyber/EDR'
@@ -136,8 +147,13 @@ function Resolve-Version([string]$Requested) {
     }
     Write-Step '正在查询最新 Release 版本…'
     try {
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$script:Repo/releases/latest" `
-            -Headers @{ 'User-Agent' = 'gouxing-installer' } -TimeoutSec 30
+        $apiParam = @{
+            Uri         = "https://api.github.com/repos/$script:Repo/releases/latest"
+            Headers     = @{ 'User-Agent' = 'gouxing-installer' }
+            TimeoutSec  = 30
+        }
+        if ($Proxy) { $apiParam['Proxy'] = $Proxy }
+        $rel = Invoke-RestMethod @apiParam
         $ver = ($rel.tag_name -replace '^v', '')
         if (-not $ver) { throw '未获取到版本号' }
         Write-Ok "最新版本为 $ver"
@@ -147,17 +163,30 @@ function Resolve-Version([string]$Requested) {
     }
 }
 
-function Get-ReleaseAsset([string]$Tag, [string]$AssetName, [string]$Destination) {
+function Get-ReleaseAsset([string]$Tag, [string]$AssetName, [string]$Destination, [int]$MinimumBytes = 1024) {
     $url = "https://github.com/$script:Repo/releases/download/$Tag/$AssetName"
     Write-Step "下载 $AssetName"
-    try {
-        Invoke-WebRequest -Uri $url -OutFile $Destination -UseBasicParsing -TimeoutSec 600
-    } catch {
-        throw "下载失败：$url`n$($_.Exception.Message)`n可稍后重试，或从 Release 页面手动下载后使用 -PackagePath / -SetupPath 离线安装。"
+
+    $maxAttempts = 3
+    $lastError = ''
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        if (Test-Path -LiteralPath $Destination) {
+            Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
+        }
+        try {
+            if ($attempt -gt 1) { Write-Tip "第 $attempt 次重试下载 $AssetName …" }
+            Invoke-WebRequest -Uri $url -OutFile $Destination @script:WebCommon
+            if ((Test-Path -LiteralPath $Destination) -and (Get-Item -LiteralPath $Destination).Length -ge $MinimumBytes) {
+                return
+            }
+            $lastError = '下载文件不完整。'
+        } catch {
+            $lastError = $_.Exception.Message
+        }
+        if ($attempt -lt $maxAttempts) { Start-Sleep -Seconds (2 * $attempt) }
     }
-    if (-not (Test-Path -LiteralPath $Destination) -or (Get-Item -LiteralPath $Destination).Length -lt 1024) {
-        throw "下载文件不完整：$AssetName"
-    }
+
+    throw "下载失败（已重试 $maxAttempts 次）：$url`n$lastError`n可配置代理后重试（-Proxy http://127.0.0.1:7890），或从 Release 页面手动下载后使用 -PackagePath / -SetupPath 离线安装。"
 }
 
 function Read-ChecksumFile([string]$Path) {
@@ -299,7 +328,7 @@ function Install-ForCurrentUser {
             $tag = "v$Version"
             $sumPath = Join-Path $work 'SHA256SUMS.txt'
             try {
-                Get-ReleaseAsset -Tag $tag -AssetName 'SHA256SUMS.txt' -Destination $sumPath
+                Get-ReleaseAsset -Tag $tag -AssetName 'SHA256SUMS.txt' -Destination $sumPath -MinimumBytes 16
                 $checksums = Read-ChecksumFile $sumPath
             } catch {
                 Write-Tip "未能下载 SHA256SUMS.txt，将使用脚本内置校验值（如适用）。"
@@ -388,7 +417,7 @@ function Install-Portable {
         } else {
             $sumPath = Join-Path $work 'SHA256SUMS.txt'
             try {
-                Get-ReleaseAsset -Tag "v$Version" -AssetName 'SHA256SUMS.txt' -Destination $sumPath
+                Get-ReleaseAsset -Tag "v$Version" -AssetName 'SHA256SUMS.txt' -Destination $sumPath -MinimumBytes 16
                 $checksums = Read-ChecksumFile $sumPath
             } catch { Write-Tip '未能下载校验文件，将使用内置校验值（如适用）。' }
             $zipLocal = Join-Path $work $zipName
