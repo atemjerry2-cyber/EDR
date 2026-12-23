@@ -9,8 +9,10 @@
     不需要管理员权限，也不安装 Windows 服务。
 
 .EXAMPLE
-    irm https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 | iex
-    一键安装默认版本。
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    iwr https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile install.ps1
+    powershell -ExecutionPolicy Bypass -File .\install.ps1
+    下载并安装默认版本。
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoDesktopShortcut -NoLaunch

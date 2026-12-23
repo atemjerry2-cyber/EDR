@@ -40,26 +40,29 @@
 
 ## 快速安装
 
-### 方式一：PowerShell 一键安装（推荐）
+### 方式一：PowerShell 脚本安装（推荐）
 
-在 Windows PowerShell 中执行：
+在 Windows PowerShell 中逐行执行（无需管理员权限）：
 
 ```powershell
-irm https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$p = "$env:TEMP\install-gouxing.ps1"
+iwr https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile $p
+powershell -ExecutionPolicy Bypass -File $p
 ```
 
 脚本会从 GitHub Release 下载安装包、校验 SHA-256，安装到当前用户目录（**不需要管理员权限**），创建开始菜单与桌面快捷方式，并注册到 Windows“已安装的应用”。
 
-如需参数（例如不创建桌面快捷方式、安装后不自动启动）：
+如需参数（例如不创建桌面快捷方式、安装后不自动启动），先把脚本保存到本地再运行：
 
 ```powershell
-# 先下载脚本
-Invoke-WebRequest https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile install.ps1
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+iwr https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile install.ps1
 
 # 查看参数
 Get-Help .\install.ps1 -Detailed
 
-# 示例：静默安装且不启动
+# 示例：安装但不创建桌面快捷方式、安装后不启动
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoDesktopShortcut -NoLaunch
 ```
 
