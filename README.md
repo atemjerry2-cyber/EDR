@@ -42,63 +42,13 @@
 
 本目录附带构形 1.3.2 的本地发布文件。直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，旧版用户选择“更新构形”；也可运行免安装版。升级内容见 [更新说明](构形桌面版/更新说明.txt)。
 
-下面两种方式用于公开仓库发布，其中 `install.ps1` 当前只固定支持 1.0.0。
+### 图形安装程序
 
-### 方式一：PowerShell 脚本安装（公开仓库 1.0.0）
+直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，按提示安装或更新。卸载可在 Windows“设置 → 应用 → 已安装的应用”中完成。安装包未做代码签名，若出现 SmartScreen 提示，选择“更多信息 → 仍要运行”。
 
-在 Windows PowerShell 中逐行执行（无需管理员权限）：
+### 免安装版
 
-```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$p = "$env:TEMP\install-gouxing.ps1"
-iwr https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile $p
-powershell -ExecutionPolicy Bypass -File $p
-```
-
-脚本会从 GitHub Release 下载安装包、校验 SHA-256，安装到当前用户目录（**不需要管理员权限**），创建开始菜单与桌面快捷方式，并注册到 Windows“已安装的应用”。
-
-如需参数（例如不创建桌面快捷方式、安装后不自动启动），先把脚本保存到本地再运行：
-
-```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-iwr https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 -OutFile install.ps1
-
-# 查看参数
-Get-Help .\install.ps1 -Detailed
-
-# 示例：安装但不创建桌面快捷方式、安装后不启动
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoDesktopShortcut -NoLaunch
-
-# 网络访问 GitHub 不稳定时，可显式指定本地代理
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Proxy http://127.0.0.1:7890
-```
-
-脚本默认安装到当前用户目录，无需管理员权限；如下载受阻，也可从 [Releases 页面](https://github.com/atemjerry2-cyber/EDR/releases/tag/v1.0.0)手动下载 zip 与安装器，再用 `-PackagePath`、`-SetupPath` 离线安装。卸载可运行 `install.ps1 -Uninstall`，或使用“设置 → 应用 → 已安装的应用”。
-
-| 参数 | 说明 |
-| --- | --- |
-| `-Version <版本号>` | 安装指定版本，默认 `1.0.0`；`-Version latest` 跟随最新 Release。 |
-| `-InstallDir <目录>` | 自定义安装目录，默认为 `%LOCALAPPDATA%\Programs\Gouxing`。 |
-| `-Portable` | 以免安装方式解压到目录，不写注册表和快捷方式。 |
-| `-PortableDir <目录>` | 便携版解压位置，默认为当前目录下的 `Gouxing`。 |
-| `-NoDesktopShortcut` | 不创建桌面快捷方式（开始菜单快捷方式仍会创建）。 |
-| `-NoLaunch` | 安装完成后不自动启动。 |
-| `-Uninstall` | 卸载脚本安装的程序与快捷方式（保留图纸和导出文件）。 |
-| `-PackagePath` / `-SetupPath` | 使用本地 zip 与安装器，跳过下载（离线安装）。 |
-
-卸载也可以通过 **设置 → 应用 → 已安装的应用 → 构形** 完成，或执行：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
-```
-
-### 方式二：图形安装程序
-
-前往 [Releases 页面](https://github.com/atemjerry2-cyber/EDR/releases/latest) 下载 `GouxingSetup-*.exe`，双击后按提示安装。安装包未做代码签名，若出现 SmartScreen 提示，选择“更多信息 → 仍要运行”。
-
-### 方式三：免安装版
-
-下载 Release 中的 `Gouxing-*-win-x64.zip`，完整解压后运行 `Gouxing.exe`。请保留同目录的三个 DLL 与 `portable.ini`；便携模式的缓存保存在程序旁的 `GouxingData` 目录。
+运行 [`构形桌面版/免安装版/Gouxing.exe`](构形桌面版/免安装版/Gouxing.exe)。请保留同目录的三个 DLL 与 `portable.ini`；便携模式的缓存保存在程序旁的 `GouxingData` 目录。
 
 ### 运行环境
 
@@ -114,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 4. 通过“导出模型”保存 HTML、STL 或 PNG。剖切状态下导出的 HTML 与 STL 仍为完整实体。
 5. 可选：点击右上角“本地 AI”部署本地模型（约 3.3 GB，首次需联网下载）。识图请求只发送到本机 `127.0.0.1:11434` 的 Ollama 服务。
 
-完整说明见 [安装与使用说明](构形桌面版/安装说明.txt) 和 [docs/使用说明.md](docs/使用说明.md)。
+完整说明见 [安装说明](构形桌面版/安装说明.txt) 和 [1.3.2 更新说明](构形桌面版/更新说明.txt)。
 
 ## 从源码构建
 
@@ -145,19 +95,17 @@ node verify-repairs.cjs
 
 ```
 .
-├─ install.ps1                  # PowerShell 一键安装 / 卸载 / 便携部署脚本
 ├─ README.md
 ├─ CHANGELOG.md
 ├─ LICENSE
-├─ docs/                        # 使用文档与展示截图
+├─ docs/                        # 展示截图
 ├─ 构形桌面版/
 │  ├─ GouxingSetup.exe           # 图形安装程序（也作为卸载程序）
 │  ├─ 安装说明.txt
+│  ├─ 更新说明.txt
 │  ├─ 免安装版/                  # 便携版程序与 WebView2 组件
 │  └─ 源码/                      # C# 宿主、安装器、本地 AI 与前端源码、构建脚本
-├─ 构形_两视图三维重建_优化版.html # 可直接双击打开的独立浏览器版本
-├─ 核验资料/                     # 回归图纸、核验截图与可交互 HTML
-└─ 开发工具/                     # 可选的 Node.js 测试与辅助脚本
+└─ 核验资料/                     # 回归图纸、核验截图与可交互 HTML
 ```
 
 ## 隐私与数据
