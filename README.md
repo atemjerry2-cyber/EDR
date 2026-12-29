@@ -52,11 +52,11 @@
 
 也可以在本目录运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`。脚本会下载构形 1.3.2 安装程序，核对 SHA-256 后打开图形安装界面；安装到当前用户目录，不需要管理员权限。旧版用户在弹出的窗口中点击“更新构形”即可。
 
-### 图形安装程序
+### 方式二：图形安装程序
 
 直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，按提示安装或更新。卸载可在 Windows“设置 → 应用 → 已安装的应用”中完成。安装包未做代码签名，若出现 SmartScreen 提示，选择“更多信息 → 仍要运行”。
 
-### 免安装版
+### 方式三：免安装版
 
 运行 [`构形桌面版/免安装版/Gouxing.exe`](构形桌面版/免安装版/Gouxing.exe)。请保留同目录的三个 DLL 与 `portable.ini`；便携模式的缓存保存在程序旁的 `GouxingData` 目录。
 
