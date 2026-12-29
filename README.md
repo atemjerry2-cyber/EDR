@@ -42,6 +42,16 @@
 
 本目录附带构形 1.3.2 的本地发布文件。直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，旧版用户选择“更新构形”；也可运行免安装版。升级内容见 [更新说明](构形桌面版/更新说明.txt)。
 
+### 方式一：PowerShell 在线安装
+
+在 Windows PowerShell 中执行下面这一行：
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; irm https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 | iex
+```
+
+也可以在本目录运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`。脚本会下载构形 1.3.2 安装程序，核对 SHA-256 后打开图形安装界面；安装到当前用户目录，不需要管理员权限。旧版用户在弹出的窗口中点击“更新构形”即可。
+
 ### 图形安装程序
 
 直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，按提示安装或更新。卸载可在 Windows“设置 → 应用 → 已安装的应用”中完成。安装包未做代码签名，若出现 SmartScreen 提示，选择“更多信息 → 仍要运行”。
@@ -95,6 +105,7 @@ node verify-repairs.cjs
 
 ```
 .
+├─ install.ps1                  # PowerShell 在线下载、校验并启动安装程序
 ├─ README.md
 ├─ CHANGELOG.md
 ├─ LICENSE

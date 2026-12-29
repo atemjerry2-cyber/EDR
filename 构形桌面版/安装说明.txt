@@ -2,6 +2,13 @@
 
 使用桌面版
 
+使用 PowerShell 在线安装
+
+在 Windows PowerShell 中执行：
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; irm https://raw.githubusercontent.com/atemjerry2-cyber/EDR/main/install.ps1 | iex
+
+脚本会下载 1.3.2 的 GouxingSetup.exe，核对 SHA-256 后打开图形安装界面。旧版用户在弹出的窗口中点击“更新构形”。安装到当前用户目录，不需要管理员权限；也可在完整项目目录中运行 powershell -ExecutionPolicy Bypass -File .\install.ps1。
+
 完整解压 ZIP 后，双击 GouxingSetup.exe。安装程序会把构形安装到当前用户的本地程序目录，添加开始菜单入口，并登记到 Windows“已安装的应用”。从原版 1.0.0、1.0.1、1.1.0、1.2.0、1.3.0 或 1.3.1 升级时，退出旧程序后选择“更新构形”。可选择创建桌面快捷方式。安装包由本项目本地编译，未使用代码签名证书。
 
 也可打开“免安装版”目录中的 Gouxing.exe。保留相邻的三个 DLL 和 portable.ini，放在可以写入的文件夹。此模式的缓存保存在程序旁的 GouxingData 目录。
