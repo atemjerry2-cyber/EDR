@@ -11,7 +11,7 @@ foreach($p in @('Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinFor
 $cs='C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $extra=@()
 if(Test-Path -LiteralPath 'logo.ico'){$extra=@('/win32icon:logo.ico')}
-& $cs /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /out:bin\Gouxing.exe /resource:next.html,ui /r:System.Net.Http.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:bin\Microsoft.Web.WebView2.Core.dll /r:bin\Microsoft.Web.WebView2.WinForms.dll @extra App.cs AI.cs
+& $cs /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /out:bin\Gouxing.exe /resource:next.html,ui /r:System.Net.Http.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:bin\Microsoft.Web.WebView2.Core.dll /r:bin\Microsoft.Web.WebView2.WinForms.dll @extra App.cs AI.cs Performance.cs
 if($LASTEXITCODE){throw "Compilation failed"}
 Get-ChildItem -LiteralPath bin -File | Select-Object Name,Length
 $exe=(Resolve-Path -LiteralPath 'bin\Gouxing.exe').Path

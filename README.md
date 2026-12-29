@@ -3,7 +3,7 @@
 <p>
   <img alt="Platform" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-2EA043">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.3.2-2EA043">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
@@ -18,7 +18,7 @@
 - **识别与校正**：可调整开口方向、深度、贯通 / 盲孔、方孔对角宽等参数，并沿任意方向剖切检查内部结构。
 - **三种导出格式**：可旋转的交互式 HTML、二进制 STL 网格、当前视图 PNG。
 - **Windows 桌面程序**：WinForms + WebView2 原生窗口，无需命令行或 Web 服务器；提供安装版与免安装版。
-- **可选本地 AI 复核**：通过本机 Ollama 运行 Qwen3-VL 4B，对不确定的图纸给出候选形体、投影依据与核对建议；AI 只提供建议，不会自动修改模型。未安装 AI 时建模、剖切和导出功能完全可用。
+- **可选本地 AI 复核**：通过本机 Ollama 运行 Qwen3-VL 4B，对不确定的图纸给出候选形体、投影依据与核对建议。用户可决定是否在依据充分时自动修正实体，所有修改均可撤销。未安装 AI 时建模、剖切和导出功能完全可用。
 
 > 重建结果用于学习核对，不能替代尺寸标注与人工投影分析；无尺寸标注时按相对比例建模。
 
@@ -40,7 +40,11 @@
 
 ## 快速安装
 
-### 方式一：PowerShell 脚本安装（推荐）
+本目录附带构形 1.3.2 的本地发布文件。直接运行 [`构形桌面版/GouxingSetup.exe`](构形桌面版/GouxingSetup.exe)，旧版用户选择“更新构形”；也可运行免安装版。升级内容见 [更新说明](构形桌面版/更新说明.txt)。
+
+下面两种方式用于公开仓库发布，其中 `install.ps1` 当前只固定支持 1.0.0。
+
+### 方式一：PowerShell 脚本安装（公开仓库 1.0.0）
 
 在 Windows PowerShell 中逐行执行（无需管理员权限）：
 
@@ -126,11 +130,15 @@ powershell.exe -NoProfile -File .\构形桌面版\源码\build.ps1
 - `构形桌面版\源码\bin\Gouxing.exe`：新编译的程序及依赖。
 - `构形桌面版\源码\GouxingSetup.exe`：自解压安装程序（构建脚本生成，不入库）。
 
-几何识别的 Node.js 回归测试为可选项，需要 Node.js 与 PATH 中的 FFmpeg：
+几何识别的 Node.js 回归测试为可选项。进入 `构形桌面版\源码` 后可运行当前版本的验证脚本：
 
 ```powershell
-node .\开发工具\verify.cjs
-node .\开发工具\test.cjs
+Set-Location .\构形桌面版\源码
+node verify-chords.cjs
+node verify-ramps.cjs
+node verify-structure.cjs
+node verify-axial.cjs
+node verify-repairs.cjs
 ```
 
 ## 仓库结构
@@ -163,7 +171,7 @@ node .\开发工具\test.cjs
 - 安装程序与可执行文件未购买代码签名证书，首次运行可能出现 SmartScreen 提示。
 - 目前仅提供 Windows x64 版本。
 - 无尺寸标注的图纸按相对尺寸建模；复杂相贯线、模糊照片或严重断线可能需要手动框选与校正。
-- 本地 AI 的真实识图效果取决于 Qwen3-VL 4B 模型与本机性能，其输出仅为核对建议。
+- 本地 AI 的真实识图效果取决于 Qwen3-VL 4B 模型与本机性能；即使开启依据充分时自动修正，结果仍应结合原图与尺寸标注人工核对。
 
 ## 许可证
 
